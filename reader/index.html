@@ -91,6 +91,8 @@
   @keyframes drift { 0%, 100% { transform: rotate(-6deg) translateY(0); } 50% { transform: rotate(-5deg) translateY(-14px); } }
 
   /* Demo */
+  .film { margin: 48px auto 0; max-width: 800px; border-radius: 22px; overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: #d9dadb; }
+  .film video, .film img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
   .demo { margin-top: 48px; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; box-shadow: var(--shadow); padding: clamp(18px, 3vw, 34px); }
   .stage { display: grid; grid-template-columns: 1fr auto 0.8fr auto 1fr; align-items: center; gap: 14px; }
   .pane { position: relative; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; height: 300px; overflow: hidden; }
@@ -290,6 +292,12 @@
     <p class="lead reveal">A link that remembers the page and the place on it, and takes you straight back.</p>
   </div>
   <div class="wrap">
+    <figure class="film reveal">
+      <video id="introFilm" muted loop playsinline preload="metadata" poster="images/intro-poster.jpg" width="640" height="360" aria-label="Animation: a note saying “See page 47, about halfway down” is replaced by a link, Lease.pdf, page 47. The link is followed through a stack of pages to page 47 of the lease, where the rent review clause is marked in orange. Soferio Reader: link to the exact spot in a PDF.">
+        <source src="images/intro.mp4" type="video/mp4">
+        <img src="images/intro-poster.jpg" alt="Soferio Reader: link to the exact spot in a PDF." width="640" height="360">
+      </video>
+    </figure>
     <div class="demo reveal still" id="demoStage" role="img" aria-label="Animation: a box is drawn around a paragraph of a PDF and a link is copied; the link is pasted into a note and tapped; the PDF opens, scrolls to that paragraph and it flashes orange.">
       <div class="stage">
         <div>
@@ -462,6 +470,26 @@
       if (stage) { stage.classList.remove("still"); stage.classList.add("anim"); }
       var drive = document.querySelector(".diagram");
       if (drive) { drive.parentElement.classList.add("anim"); }
+    }
+
+    // The introduction film plays while it is on screen. Where motion isn't welcome it stays
+    // on its last frame, with controls for anyone who wants to play it.
+    var film = document.getElementById("introFilm");
+    if (film) {
+      if (reduce || !("IntersectionObserver" in window)) {
+        film.controls = true;
+      } else {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var playing = film.play();
+              if (playing && playing.catch) { playing.catch(function () { film.controls = true; }); }
+            } else {
+              film.pause();
+            }
+          });
+        }, { threshold: 0.35 }).observe(film);
+      }
     }
 
     // Sections fade in as they come into view.
